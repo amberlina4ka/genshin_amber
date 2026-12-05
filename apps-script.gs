@@ -1,6 +1,6 @@
 // Вставьте этот код в Google Таблицу: Расширения → Apps Script. Затем «Развернуть» → «Новое развёртывание» →
 // тип «Веб-приложение», доступ: «Все». Скопируйте полученную ссылку (заканчивается на /exec).
-const SHEET = 'https://script.google.com/macros/s/AKfycby3Rr4SMVyvks31beF2cQ1jUsehbBtvIqJPclEA8yF1WIti8Gu6NK5dIYG3sXg7o4Yc/exec';
+const SHEET = 'https://script.google.com/macros/s/AKfycbw2hS88ZEr4IYGxMzstTb1hV4OtS7-xzP-JxEc3z9VRAZPDG-Dhaw1CNmspIa9CN4Vo/exec';
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let s = ss.getSheetByName(SHEET);
