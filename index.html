@@ -133,7 +133,8 @@ function render() {
       + (h.atk ? `<span class="chip atk">Сет Атаки</span>` : '');
     const mains = SLOTS.map(([sl, t]) => `<div class="row"><b>${t}</b>${h.mains[sl].map((k) => chip(k, F.mains[sl])).join('') || '<span class="chip">—</span>'}</div>`).join('');
     const subs = h.subs.length ? `<div class="row"><b>Саб.</b>${h.subs.map((k) => chip(k, F.subs)).join('')}</div>` : '';
-    const av = h.img ? `<div class="av"><img src="${esc(h.img)}" alt="" loading="lazy"></div>` : `<div class="av">${esc(h.name[0] || '?')}</div>`;
+    const alt = 'images/portraits/' + encodeURIComponent(h.name) + '.png';
+    const av = `<div class="av"><img src="${esc(h.img || alt)}" data-alt="${h.img ? alt : ''}" data-ini="${esc(h.name[0] || '?')}" alt="" loading="lazy"></div>`;
     return `<div class="card${s.done ? ' done' : ''}" data-n="${esc(h.name)}">${av}<div class="body">
       <div class="top"><div class="nm">${esc(h.name)}</div><button class="chk" data-act="chk" aria-label="Готово">✓</button></div>
       <div class="row">${sets || '<span class="chip">сет не указан</span>'}</div>${mains}${subs}
@@ -168,7 +169,7 @@ function drawSets() {
   const q = norm($('sq').value), used = new Set(D.heroes.flatMap((h) => h.sets));
   const all = D.sets.filter((s) => !q || norm(s.title).includes(q));
   all.sort((a, b) => (F.sets.has(b.key) - F.sets.has(a.key)) || (used.has(b.key) - used.has(a.key)) || a.title.localeCompare(b.title, 'ru'));
-  $('fSets').innerHTML = all.map((s) => `<div class="fs${F.sets.has(s.key) ? ' on' : ''}${used.has(s.key) ? '' : ' dim'}" data-k="${esc(s.key)}">${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy">` : '<i></i>'}<span>${esc(s.title)}</span></div>`).join('');
+  $('fSets').innerHTML = all.map((s) => `<div class="fs${F.sets.has(s.key) ? ' on' : ''}${used.has(s.key) ? '' : ' dim'}" data-k="${esc(s.key)}"><img src="${esc(s.img || 'images/' + encodeURIComponent(s.key) + '.png')}" data-alt="${s.img ? 'images/' + encodeURIComponent(s.key) + '.png' : ''}" alt="" loading="lazy"><span>${esc(s.title)}</span></div>`).join('');
 }
 $('fSets').addEventListener('click', (e) => { const t = e.target.closest('.fs'); if (!t) return; tog(F.sets, t.dataset.k); t.classList.toggle('on'); render(); });
 for (const [s, , id] of SLOTS) $(id).addEventListener('click', (e) => { const b = e.target.closest('.pill'); if (!b) return; tog(F.mains[s], b.dataset.m); b.classList.toggle('on'); render(); });
@@ -180,6 +181,13 @@ $('close').onclick = () => $('drawer').classList.remove('on');
 $('drawer').addEventListener('click', (e) => { if (e.target === $('drawer')) $('drawer').classList.remove('on'); });
 $('q').addEventListener('input', render); $('sq').addEventListener('input', drawSets); $('hideDone').addEventListener('change', render);
 
+// если картинка не найдена в img/, пробуем папку images/ (как у программы), иначе буква/пустая плитка
+document.addEventListener('error', (e) => {
+  const t = e.target; if (!t || t.tagName !== 'IMG') return;
+  const a = t.dataset.alt;
+  if (a) { t.dataset.alt = ''; t.src = a; return; }
+  if (t.dataset.ini !== undefined) t.parentElement.textContent = t.dataset.ini; else t.replaceWith(document.createElement('i'));
+}, true);
 (async function init() {
   try { D = await (await fetch('data.json', { cache: 'no-cache' })).json(); } catch (_) { $('list').innerHTML = '<div class="empty">Не удалось загрузить data.json</div>'; return; }
   SYNC = D.sync || ''; ST = store.get();
