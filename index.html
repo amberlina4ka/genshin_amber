@@ -32,6 +32,8 @@ button{font:inherit;color:inherit}
 .row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .row b{font-size:11px;color:var(--muted);min-width:42px;font-weight:700}
 .chip{padding:2px 8px;border-radius:7px;background:var(--chip);font-size:12.5px;font-weight:600}
+.chip.st{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 4px}
+.chip .si{width:24px;height:24px;border-radius:6px;object-fit:contain;flex:none}
 .chip.hit{background:var(--accent);color:var(--on)}.chip.atk{background:#3a3220;color:#e3c78a}
 textarea{width:100%;min-height:38px;resize:none;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:8px 10px;font:inherit;font-size:14px;outline:0;overflow:hidden}
 textarea:focus{border-color:var(--accent)}
@@ -120,6 +122,10 @@ function passes(h) {
   return true;
 }
 const sn = (k) => D.stats[k] || k;
+function setImg(k) {
+  const o = (D.sets.find((x) => x.key === k) || {}).img, alt = 'images/' + encodeURIComponent(k) + '.png';
+  return `<img class="si" src="${esc(o || alt)}" data-alt="${o ? alt : ''}" data-rm="1" alt="">`;
+}
 function render() {
   const list = D.heroes.filter(passes);
   const done = D.heroes.filter((h) => (ST[h.name] || {}).done).length;
@@ -129,7 +135,7 @@ function render() {
   const chip = (k, sel) => `<span class="chip${sel.has(k) ? ' hit' : ''}">${esc(sn(k))}</span>`;
   $('list').innerHTML = list.map((h) => {
     const s = ST[h.name] || {};
-    const sets = h.sets.map((k) => `<span class="chip${F.sets.has(k) ? ' hit' : ''}">${esc(D.setTitles[k] || k)}</span>`).join('')
+    const sets = h.sets.map((k) => `<span class="chip st${F.sets.has(k) ? ' hit' : ''}">${setImg(k)}${esc(D.setTitles[k] || k)}</span>`).join('')
       + (h.atk ? `<span class="chip atk">Сет Атаки</span>` : '');
     const mains = SLOTS.map(([sl, t]) => `<div class="row"><b>${t}</b>${h.mains[sl].map((k) => chip(k, F.mains[sl])).join('') || '<span class="chip">—</span>'}</div>`).join('');
     const subs = h.subs.length ? `<div class="row"><b>Саб.</b>${h.subs.map((k) => chip(k, F.subs)).join('')}</div>` : '';
@@ -186,6 +192,7 @@ document.addEventListener('error', (e) => {
   const t = e.target; if (!t || t.tagName !== 'IMG') return;
   const a = t.dataset.alt;
   if (a) { t.dataset.alt = ''; t.src = a; return; }
+  if (t.dataset.rm !== undefined) { t.remove(); return; }
   if (t.dataset.ini !== undefined) t.parentElement.textContent = t.dataset.ini; else t.replaceWith(document.createElement('i'));
 }, true);
 (async function init() {
